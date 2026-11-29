@@ -167,25 +167,27 @@ export default function ResourceList() {
                   {expandedId === r.id && r.price_options?.length > 0 && (
                     <tr key={`${r.id}-options`}>
                       <td colSpan={7}>
-                        <table className="price-options-table">
-                          <thead>
-                            <tr><th>Vendor</th><th>Product</th><th>Price</th><th></th></tr>
-                          </thead>
-                          <tbody>
-                            {r.price_options.map((p) => (
-                              <tr key={p.id}>
-                                <td>{p.vendor}</td>
-                                <td>{p.product_name}{p.notes ? <span className="po-notes"> — {p.notes}</span> : null}</td>
-                                <td>{fmtMoney(p.price)} / {p.unit}</td>
-                                <td>
-                                  {p.url ? (
-                                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="buy-link">Order →</a>
-                                  ) : null}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                        <div className="price-options-table-wrap">
+                          <table className="price-options-table">
+                            <thead>
+                              <tr><th>Vendor</th><th>Product</th><th>Price</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                              {r.price_options.map((p) => (
+                                <tr key={p.id}>
+                                  <td>{p.vendor}</td>
+                                  <td>{p.product_name}{p.notes ? <span className="po-notes"> — {p.notes}</span> : null}</td>
+                                  <td>{fmtMoney(p.price)} / {p.unit}</td>
+                                  <td>
+                                    {p.url ? (
+                                      <a href={p.url} target="_blank" rel="noopener noreferrer" className="buy-link">Order →</a>
+                                    ) : null}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </td>
                     </tr>
                   )}

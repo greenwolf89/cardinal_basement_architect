@@ -151,18 +151,20 @@ function BankImport({ onImported }) {
               </label>
             ))}
           </div>
-          <table className="price-options-table">
-            <thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead>
-            <tbody>
-              {parsed.rows.slice(0, 5).map((r, i) => (
-                <tr key={i}>
-                  <td>{mapping.date >= 0 ? r[mapping.date] : ""}</td>
-                  <td>{mapping.description >= 0 ? r[mapping.description] : ""}</td>
-                  <td>{mapping.amount >= 0 ? r[mapping.amount] : ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="price-options-table-wrap">
+            <table className="price-options-table">
+              <thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead>
+              <tbody>
+                {parsed.rows.slice(0, 5).map((r, i) => (
+                  <tr key={i}>
+                    <td>{mapping.date >= 0 ? r[mapping.date] : ""}</td>
+                    <td>{mapping.description >= 0 ? r[mapping.description] : ""}</td>
+                    <td>{mapping.amount >= 0 ? r[mapping.amount] : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <button className="save-btn" disabled={!ready || importing} onClick={doImport}>
             {importing ? "Importing…" : `Import ${parsed.rows.length} rows`}
           </button>

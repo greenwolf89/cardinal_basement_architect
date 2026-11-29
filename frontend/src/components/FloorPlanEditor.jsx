@@ -110,12 +110,12 @@ function downloadDataUrl(dataUrl, filename) {
 // continuously as the mouse moves over the canvas). Pulling this into its own
 // memoized component means those frequent re-renders in the parent skip
 // re-diffing ~100 static Konva nodes and only touch the furniture layer.
-const StaticPlanLayer = memo(function StaticPlanLayer({ stage, scale, fontScale, landscape, onRoomSelect, setHoveredRoom, setHoverPos }) {
+const StaticPlanLayer = memo(function StaticPlanLayer({ stage, scale, fontScale, landscape, onRoomSelect, setHoveredRoom, setHoverPos, marginLeft }) {
   const maxX = Math.max(...stage.walls.map((w) => Math.max(w.x1, w.x2)), 0);
   const T = (ix, iy) => (landscape ? [iy, maxX - ix] : [ix, iy]);
   const fs = (base) => Math.round(base * fontScale);
   const sp = (base) => base * fontScale;
-  const sx_ = (v) => MARGIN_LEFT + v * scale;
+  const sx_ = (v) => marginLeft + v * scale;
   const sy_ = (v) => MARGIN_TOP + TITLE_H + v * scale;
   const pt = (ix, iy) => { const [rx, ry] = T(ix, iy); return { x: sx_(rx), y: sy_(ry) }; };
   const rectScreen = (x, y, w, h) => {
@@ -159,7 +159,7 @@ const StaticPlanLayer = memo(function StaticPlanLayer({ stage, scale, fontScale,
       {sideLadderSegments.map((seg, i) => {
         const y1 = sideRy(seg.start), y2 = sideRy(seg.end);
         const ymin = Math.min(y1, y2), ymax = Math.max(y1, y2);
-        const x = MARGIN_LEFT - 10;
+        const x = marginLeft - 10;
         return (
           <Group key={`side-${i}`}>
             <Line points={[x, ymin, x, ymax]} stroke="#9a9a9a" strokeWidth={1} />
@@ -346,7 +346,14 @@ export default function FloorPlanEditor({ stage, stageId, stageLabel, onFeatures
   const planW = landscape ? maxY : maxX;
   const planH = landscape ? maxX : maxY;
 
-  const availW = containerW - MARGIN_LEFT - PAD_RIGHT;
+  // Fixed margins eat a disproportionate share of width on narrow mobile
+  // containers, so shrink them below the point where the 2D view would
+  // otherwise scale down to be nearly unusable.
+  const narrow = containerW < 480;
+  const marginLeft = narrow ? 26 : MARGIN_LEFT;
+  const padRight = narrow ? 40 : PAD_RIGHT;
+
+  const availW = containerW - marginLeft - padRight;
   const availH = containerH - MARGIN_TOP - TITLE_H - PAD_BOTTOM;
   // "fit": scale so the whole plan is visible with no scrolling, however the box is sized.
   // "expanded": scale to fill the box's width for a bigger, more precise editing view (scrolls).
@@ -360,7 +367,7 @@ export default function FloorPlanEditor({ stage, stageId, stageLabel, onFeatures
   const fs = (base) => Math.round(base * fontScale);
   const sp = (base) => base * fontScale;
 
-  const sx_ = (v) => MARGIN_LEFT + v * scale;
+  const sx_ = (v) => marginLeft + v * scale;
   const sy_ = (v) => MARGIN_TOP + TITLE_H + v * scale;
   // Point transform: plan (ix,iy) -> screen {x,y}.
   const pt = (ix, iy) => { const [rx, ry] = T(ix, iy); return { x: sx_(rx), y: sy_(ry) }; };
@@ -373,13 +380,13 @@ export default function FloorPlanEditor({ stage, stageId, stageLabel, onFeatures
   };
   // Inverse: screen pixel -> plan (ix,iy). Used to convert drag/resize positions back.
   const screenToPlan = (spx, spy) => {
-    const rx = (spx - MARGIN_LEFT) / scale;
+    const rx = (spx - marginLeft) / scale;
     const ry = (spy - MARGIN_TOP - TITLE_H) / scale;
     const [ix, iy] = Tinv(rx, ry);
     return { x: ix, y: iy };
   };
 
-  const stageW = MARGIN_LEFT + planW * scale + PAD_RIGHT;
+  const stageW = marginLeft + planW * scale + padRight;
   const stageH = MARGIN_TOP + TITLE_H + planH * scale + PAD_BOTTOM;
 
   const roomsByArea = [...stage.rooms].sort((a, b) => b.width * b.height - a.width * a.height);
@@ -521,15 +528,17 @@ export default function FloorPlanEditor({ stage, stageId, stageLabel, onFeatures
     <div className="editor-layout">
       <div className="editor-palette">
         <h3>Add to plan</h3>
-        {PALETTE.map((item) => {
-          const active = features.some((f) => f.type === item.type);
-          return (
-            <button key={item.type} className={`palette-item${active ? " active" : ""}`}
-              onClick={() => toggleFeature(item)}>
-              <i style={{ background: FEATURE_COLORS[item.type] }} /> {item.label}
-            </button>
-          );
-        })}
+        <div className="palette-grid">
+          {PALETTE.map((item) => {
+            const active = features.some((f) => f.type === item.type);
+            return (
+              <button key={item.type} className={`palette-item${active ? " active" : ""}`}
+                onClick={() => toggleFeature(item)}>
+                <i style={{ background: FEATURE_COLORS[item.type] }} /> {item.label}
+              </button>
+            );
+          })}
+        </div>
         <button className="palette-delete" disabled={!selectedId} onClick={deleteSelected}>
           Delete selected
         </button>
@@ -578,13 +587,13 @@ export default function FloorPlanEditor({ stage, stageId, stageLabel, onFeatures
             onMouseDown={(e) => { if (e.target === e.target.getStage()) setSelectedId(null); }}>
             <Layer listening={false}>
               <Rect x={0} y={0} width={stageW} height={stageH} fill="#fbfaf7" />
-              <Text x={MARGIN_LEFT} y={14} text={(stageLabel || "").toUpperCase()}
+              <Text x={marginLeft} y={14} text={(stageLabel || "").toUpperCase()}
                 fontSize={15} fontStyle="600" fill="#2b2b2b" letterSpacing={0.5} />
             </Layer>
 
             <Layer>
               <StaticPlanLayer stage={stage} scale={scale} fontScale={fontScale} landscape={landscape}
-                onRoomSelect={onRoomSelect} setHoveredRoom={setHoveredRoom} setHoverPos={setHoverPos} />
+                onRoomSelect={onRoomSelect} setHoveredRoom={setHoveredRoom} setHoverPos={setHoverPos} marginLeft={marginLeft} />
             </Layer>
 
             <Layer ref={furnitureLayerRef} visible={showFurniture}>

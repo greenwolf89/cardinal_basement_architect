@@ -69,6 +69,7 @@
   top: 16px;
 }
 .editor-palette h3 { font-size: 13px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
+.palette-grid { display: flex; flex-direction: column; gap: 6px; }
 .palette-item {
   display: flex;
   align-items: center;
@@ -152,6 +153,9 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fbfaf7;
+  /* Without this, touchscreens fight the drag-to-move/drag-to-look gestures
+     with the browser's own touch-scroll handling on the same canvas. */
+  touch-action: none;
 }
 .editor-canvas-wrap.view-fit {
   height: min(85vh, 980px);
@@ -203,17 +207,18 @@
 .floorplan-legend span { display: flex; align-items: center; gap: 6px; }
 .floorplan-legend i { width: 14px; height: 14px; display: inline-block; border-radius: 2px; }
 
-.room-schedule { margin-top: 20px; }
+.room-schedule { margin-top: 20px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .room-schedule h3 { font-size: 15px; margin: 0 0 10px; }
-.room-schedule table { font-size: 13px; }
+.room-schedule table { font-size: 13px; min-width: 420px; }
 .room-schedule td, .room-schedule th { padding: 6px 6px; }
 .room-schedule td:first-child, .room-schedule th:first-child {
   width: 22px; color: #8a5a2b; font-weight: 600;
 }
 .room-schedule .notes-cell { font-size: 12px; max-width: none; }
 
-.category-block { margin-top: 18px; }
+.category-block { margin-top: 18px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .category-block h3 { text-transform: capitalize; font-size: 16px; margin: 0 0 8px; }
+.category-block table { min-width: 480px; }
 
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -345,10 +350,11 @@ li.status-done .checklist-text strong { text-decoration: line-through; opacity: 
 .purchase-form .save-btn { border-color: #2f9e44; color: #2f9e44; }
 .purchase-form .save-btn:hover { background: #2f9e44; color: #fff; }
 
+.price-options-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 2px 0 6px; }
 .price-options-table {
   width: 100%;
+  min-width: 420px;
   font-size: 12.5px;
-  margin: 2px 0 6px;
   background: color-mix(in srgb, var(--accent) 4%, transparent);
   border-radius: 6px;
 }
@@ -513,5 +519,36 @@ li.status-done .checklist-text strong { text-decoration: line-through; opacity: 
   border-radius: 4px;
   background: var(--panel-bg);
   color: var(--text);
+}
+
+@media (max-width: 860px) {
+  .app { padding: 0 12px 32px; }
+
+  .editor-layout { flex-direction: column; gap: 14px; }
+  .editor-main { order: 1; width: 100%; min-width: 0; flex-basis: auto; }
+  .editor-palette {
+    order: 2;
+    width: 100%;
+    flex-basis: auto;
+    position: static;
+    top: auto;
+  }
+  .palette-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .palette-grid .palette-item { flex: 1 1 calc(50% - 6px); min-width: 130px; }
+
+  .editor-canvas-wrap { min-width: 0; resize: none; }
+  .editor-canvas-wrap.view-fit { height: min(60vh, 520px); }
+  .editor-canvas-wrap.view-expanded { height: min(70vh, 620px); }
+
+  .app-header { padding: 14px 0; }
+  .app-header h1 { font-size: 18px; }
+  .app-header nav button,
+  .stage-toggle button,
+  .view-mode-toggle button { min-height: 40px; }
+
+  .palette-item, .palette-delete, .palette-rotate, .export-btn { min-height: 38px; }
 }
 .buy-link:hover { text-decoration: underline; }

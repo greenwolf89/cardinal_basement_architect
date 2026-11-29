@@ -1471,14 +1471,16 @@ export default function FloorPlan3D({ stage, stageId, onFeaturesChanged, onRoomS
     <div className="editor-layout">
       <div className="editor-palette">
         <h3>Add to plan</h3>
-        {PALETTE.map((item) => {
-          const active = features.some((f) => f.type === item.type);
-          return (
-            <button key={item.type} className={`palette-item${active ? " active" : ""}`} onClick={() => toggleFeature(item)}>
-              <i style={{ background: FEATURE_COLORS[item.type] }} /> {item.label}
-            </button>
-          );
-        })}
+        <div className="palette-grid">
+          {PALETTE.map((item) => {
+            const active = features.some((f) => f.type === item.type);
+            return (
+              <button key={item.type} className={`palette-item${active ? " active" : ""}`} onClick={() => toggleFeature(item)}>
+                <i style={{ background: FEATURE_COLORS[item.type] }} /> {item.label}
+              </button>
+            );
+          })}
+        </div>
         <button className="palette-delete" disabled={!selectedId} onClick={deleteSelected}>Delete selected</button>
         <button className="palette-rotate" disabled={!selectedId} onClick={duplicateSelected}>Duplicate</button>
         <p className="editor-hint">Click and drag furniture to move it (snaps to a 3" grid, and to nearby walls). Click a door or the projection screen to open/close it.</p>
