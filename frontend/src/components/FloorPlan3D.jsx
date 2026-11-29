@@ -156,6 +156,7 @@ const FEATURE_COLORS = {
   sectional_sofa: "#5b4bd6",
   projector: "#2b2b2b",
   stairs: "#8a6a4a",
+  piano: "#1c110b",
 };
 
 const PALETTE = [
@@ -167,6 +168,7 @@ const PALETTE = [
   { type: "projection_screen", label: "Projection Screen", w: 80, h: 6 },
   { type: "projector", label: "Ceiling Projector", w: 14, h: 10 },
   { type: "stairs", label: "Stairs", w: 34, h: 40 },
+  { type: "piano", label: "Steinway Model M", w: 58, h: 67 },
   { type: "toilet", label: "Toilet", w: 16, h: 20 },
   { type: "sink", label: "Sink", w: 20, h: 15 },
   { type: "shower", label: "Walk-in Shower", w: 40, h: 32 },
@@ -219,6 +221,7 @@ const DEFAULT_ROOM_HINTS = {
   water_filtration: ["storage"], shelving: ["storage"], electric_panel: ["storage"],
   acoustic_treatment: ["studio"],
   stairs: ["stair landing", "hallway"],
+  piano: ["living", "family"],
 };
 
 function pickDefaultRoom(rooms, type) {
@@ -1012,6 +1015,51 @@ function StairsMesh({ w, h }) {
   );
 }
 
+// A grand piano, keyboard end toward local -Z (the straight side), tapering
+// to the curved tail at local +Z — approximated as two stacked rectangular
+// sections (full-width keyboard half, narrower tail half) rather than a true
+// curve, same low-poly "recognizable silhouette" approach as everything
+// else here. The propped-open lid is the single most recognizable cue for
+// "grand piano," so it gets the most deliberate shape (angled, overhanging
+// the tail) even though the case itself is just boxes. w = keyboard width,
+// h = full length from keyboard to tail tip.
+function GrandPianoMesh({ w, h }) {
+  const caseColor = "#1c110b";
+  return (
+    <group>
+      <mesh position={[0, 1.0, -h * 0.18]} castShadow receiveShadow>
+        <boxGeometry args={[w, 1.0, h * 0.64]} />
+        <Mat kind="wood" color={caseColor} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 1.0, h * 0.33]} castShadow receiveShadow>
+        <boxGeometry args={[w * 0.6, 1.0, h * 0.34]} />
+        <Mat kind="wood" color={caseColor} roughness={0.25} />
+      </mesh>
+      <mesh position={[w * 0.06, 1.72, h * 0.14]} rotation={[0.5, 0, -0.1]} castShadow>
+        <boxGeometry args={[w * 0.78, 0.08, h * 0.78]} />
+        <Mat kind="wood" color="#120b07" roughness={0.1} metalness={0.1} />
+      </mesh>
+      {[[-w * 0.42, -h * 0.4], [w * 0.42, -h * 0.4], [0, h * 0.44]].map(([lx, lz], i) => (
+        <mesh key={i} position={[lx, 0.5, lz]} castShadow>
+          <cylinderGeometry args={[0.18, 0.14, 1.0, 10]} />
+          <Mat kind="wood" color={caseColor} />
+        </mesh>
+      ))}
+      {/* Bench, just off the keyboard end */}
+      <mesh position={[0, 0.85, -h / 2 - 0.9]} castShadow>
+        <boxGeometry args={[2.2, 0.25, 0.9]} />
+        <Mat kind="wood" color={caseColor} />
+      </mesh>
+      {[[-0.9, -0.6], [0.9, -0.6], [-0.9, -1.2], [0.9, -1.2]].map(([lx, dz], i) => (
+        <mesh key={i} position={[lx, 0.4, -h / 2 + dz]} castShadow>
+          <cylinderGeometry args={[0.07, 0.07, 0.8, 8]} />
+          <Mat kind="wood" color={caseColor} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 // Low-poly, recognizable-silhouette furniture — not photoreal, just "a chair is a chair".
 function FurnitureMesh({ type, w, h, deployed }) {
   const color = FEATURE_COLORS[type] || "#888";
@@ -1105,6 +1153,8 @@ function FurnitureMesh({ type, w, h, deployed }) {
       return <SpaceshipLoft w={w} h={h} />;
     case "stairs":
       return <StairsMesh w={w} h={h} />;
+    case "piano":
+      return <GrandPianoMesh w={w} h={h} />;
     case "electric_panel":
       return <mesh position={[0, 4.5, 0]} castShadow><boxGeometry args={[w, h, 0.2]} /><Mat kind="chrome" color={color} metalness={0.4} /></mesh>;
     case "acoustic_treatment":

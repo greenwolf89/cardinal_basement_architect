@@ -33,6 +33,7 @@ const FEATURE_COLORS = {
   sectional_sofa: "#5b4bd6",
   projector: "#2b2b2b",
   stairs: "#8a6a4a",
+  piano: "#1c110b",
 };
 
 const PALETTE = [
@@ -44,6 +45,7 @@ const PALETTE = [
   { type: "projection_screen", label: "Projection Screen", w: 80, h: 6 },
   { type: "projector", label: "Ceiling Projector", w: 14, h: 10 },
   { type: "stairs", label: "Stairs", w: 34, h: 40 },
+  { type: "piano", label: "Steinway Model M", w: 58, h: 67 },
   { type: "toilet", label: "Toilet", w: 16, h: 20 },
   { type: "sink", label: "Sink", w: 20, h: 15 },
   { type: "shower", label: "Walk-in Shower", w: 40, h: 32 },
@@ -83,6 +85,7 @@ const DEFAULT_ROOM_HINTS = {
   water_filtration: ["storage"], shelving: ["storage"], electric_panel: ["storage"],
   acoustic_treatment: ["studio"],
   stairs: ["stair landing", "hallway"],
+  piano: ["living", "family"],
 };
 
 function pickDefaultRoom(rooms, type) {

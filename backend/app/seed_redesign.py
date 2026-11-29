@@ -264,6 +264,12 @@ feature("Living / Family Room", "projector", 90 - 7, _theater_cz - 5, 14, 10,
 
 feature("Living / Family Room", "sleeper_sofa", 230, 543, 80, 34, "Sleeper sofa (guests)", rotation=90)
 
+# Steinway Model M grand piano (67"L x 57.75"W, ~605 lbs). Open floor area
+# against the east wall, north of the built-in shelving and clear of the
+# home theater corner, the kid zone, and the sleeper sofa.
+feature("Living / Family Room", "piano", 211, BASEMENT_Y + 1.5, 58, 67,
+        "Steinway Model M grand piano (67\"L x 57.75\"W, ~605 lbs)")
+
 db.commit()
 db.close()
 print("Redesign geometry seeded.")
