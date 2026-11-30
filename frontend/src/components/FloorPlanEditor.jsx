@@ -34,6 +34,7 @@ const FEATURE_COLORS = {
   projector: "#2b2b2b",
   stairs: "#8a6a4a",
   piano: "#1c110b",
+  understair_cabinetry: "#4a3222",
 };
 
 const PALETTE = [
@@ -55,6 +56,7 @@ const PALETTE = [
   { type: "appliance", label: "Washer/Dryer", w: 30, h: 20 },
   { type: "water_filtration", label: "Water Filtration", w: 20, h: 20 },
   { type: "shelving", label: "Storage Racking", w: 15, h: 60 },
+  { type: "understair_cabinetry", label: "Under-Stair Cabinetry", w: 16, h: 163 },
   { type: "electric_panel", label: "Electric Sub Panel", w: 15, h: 20 },
   { type: "acoustic_treatment", label: "Acoustic Panel", w: 40, h: 8 },
   { type: "boiler", label: "Boiler", w: 20, h: 20 },
@@ -86,6 +88,7 @@ const DEFAULT_ROOM_HINTS = {
   acoustic_treatment: ["studio"],
   stairs: ["stair landing", "hallway"],
   piano: ["living", "family"],
+  understair_cabinetry: ["living", "family"],
 };
 
 function pickDefaultRoom(rooms, type) {
@@ -194,13 +197,16 @@ const StaticPlanLayer = memo(function StaticPlanLayer({ stage, scale, fontScale,
       {stage.walls.map((wall) => {
         const p1 = pt(wall.x1, wall.y1), p2 = pt(wall.x2, wall.y2);
         const framed = wall.build_status === "framed" || wall.build_status === "complete";
-        const stroke = framed ? "#b08a55" : wall.wall_type === "new" ? "#c0392b" : "#2b2b2b";
+        const isRailing = wall.wall_type === "railing";
+        // An open guard rail never reads as solid wall regardless of build
+        // status — a fine dash evokes a row of balusters instead of lumber.
+        const stroke = isRailing ? "#8a6a4a" : framed ? "#b08a55" : wall.wall_type === "new" ? "#c0392b" : "#2b2b2b";
         return (
           <Line key={`w-${wall.id}`}
             points={[p1.x, p1.y, p2.x, p2.y]}
             stroke={stroke}
-            strokeWidth={Math.max(2, (wall.thickness_in || 4.5) * scale * 0.5)}
-            dash={!framed && wall.wall_type === "new" ? [8, 5] : undefined}
+            strokeWidth={isRailing ? Math.max(1.5, scale * 0.8) : Math.max(2, (wall.thickness_in || 4.5) * scale * 0.5)}
+            dash={isRailing ? [2, 6] : (!framed && wall.wall_type === "new" ? [8, 5] : undefined)}
             lineCap="square"
           />
         );
@@ -682,6 +688,7 @@ export default function FloorPlanEditor({ stage, stageId, stageLabel, onFeatures
           <span><i style={{ background: "#2b2b2b" }} /> existing wall</span>
           <span><i style={{ background: "#c0392b" }} /> new wall (planned)</span>
           <span><i style={{ background: "#b08a55" }} /> framed wall</span>
+          <span><i style={{ background: "#8a6a4a" }} /> open railing (balusters)</span>
           <span><i style={{ background: "#fff", border: "1px solid #666" }} /> door</span>
           <span><i style={{ background: "#d6ecf7", border: "1px solid #666" }} /> glass door</span>
           <span><i style={{ background: "#e8d9b8", border: "1px solid #666" }} /> folding door</span>

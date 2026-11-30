@@ -112,14 +112,14 @@ if not db.query(models.ChecklistItem).count():
         ("Approvals", "permits", "Town of Newburgh plan approval received", "", "not_started"),
         ("Approvals", "electrical", "Electrician review of sub panel + circuit plan", "", "not_started"),
         ("Approvals", "electrical", "Electrical permit approval", "", "not_started"),
-        ("Approvals", "plumbing", "Plumbing permit approval (bathroom, laundry, upflush toilet)", "", "not_started"),
+        ("Approvals", "plumbing", "Plumbing permit approval (Hammam bathroom plumbing)", "", "not_started"),
 
         # Prep (current tasks)
         ("Prep & Waterproofing", "waterproofing", "Drylok basement walls", "In progress today.", "in_progress"),
         ("Prep & Waterproofing", "insulation", "Spray foam rim joists", "In progress today.", "in_progress"),
         ("Prep & Waterproofing", "demo", "Remove garage door / prep opening for wall infill", "", "not_started"),
-        ("Prep & Waterproofing", "demo", "Demo existing laundry room fixtures (converting to bathroom)", "", "not_started"),
-        ("Prep & Waterproofing", "demo", "Clear closet under stairs (new laundry location)", "", "not_started"),
+        ("Prep & Waterproofing", "demo", "Demo existing laundry room fixtures (converting to Hammam bathroom + utility room)", "", "not_started"),
+        ("Prep & Waterproofing", "demo", "Clear closet under stairs (converting to open stair landing)", "", "not_started"),
 
         # Structural / egress
         ("Structural & Egress", "egress", "Cut/frame egress window opening", "Coordinate with foundation contractor.", "not_started"),
@@ -128,7 +128,8 @@ if not db.query(models.ChecklistItem).count():
         ("Structural & Egress", "framing", "Install solid wood door + double windows in garage wall", "", "not_started"),
         ("Structural & Egress", "framing", "Frame garage dividing wall (storage/filtration vs. studio)", "On the pole/beam line, 12' from west wall.", "not_started"),
         ("Structural & Egress", "framing", "Frame bathroom walls", "", "not_started"),
-        ("Structural & Egress", "framing", "Frame new laundry room (under-stairs closet)", "", "not_started"),
+        ("Structural & Egress", "framing", "Install open stair guard rail (handrail + balusters) at stair landing",
+         "Replaces the earlier solid-wall enclosure — stained handrail and shoe rail on painted square balusters.", "not_started"),
         ("Structural & Egress", "framing", "Frame/wall off utility room", "Leave access from bathroom or water heater side.", "not_started"),
         ("Structural & Egress", "flooring", "Install 2\" raised floor system in garage", "", "not_started"),
 
@@ -136,8 +137,7 @@ if not db.query(models.ChecklistItem).count():
         ("Rough-In", "electrical", "Install new electric sub panel", "", "not_started"),
         ("Rough-In", "electrical", "Rough-in electrical (basement + garage circuits)", "", "not_started"),
         ("Rough-In", "electrical", "Rough-in dedicated studio circuits", "", "not_started"),
-        ("Rough-In", "plumbing", "Rough-in bathroom plumbing + upflush toilet system", "", "not_started"),
-        ("Rough-In", "plumbing", "Rough-in laundry supply/drain lines", "", "not_started"),
+        ("Rough-In", "plumbing", "Rough-in Hammam bathroom plumbing (shower, sink, wall-hung toilet)", "", "not_started"),
         ("Rough-In", "inspection", "Rough-in inspection (electrical + plumbing)", "", "not_started"),
 
         # Insulation / drywall
@@ -151,15 +151,16 @@ if not db.query(models.ChecklistItem).count():
         # Finishes
         ("Finishes", "flooring", "Install finished flooring — basement living areas", "", "not_started"),
         ("Finishes", "flooring", "Install finished flooring — garage (over raised floor)", "", "not_started"),
-        ("Finishes", "flooring", "Install water-resistant flooring — bathroom/laundry", "", "not_started"),
-        ("Finishes", "bathroom", "Install bathroom fixtures + upflush toilet", "", "not_started"),
-        ("Finishes", "laundry", "Install washer/dryer hookups in new laundry room", "", "not_started"),
+        ("Finishes", "flooring", "Install water-resistant flooring — Hammam bathroom", "", "not_started"),
+        ("Finishes", "bathroom", "Install Hammam bathroom fixtures (wall-hung toilet, vessel sink, shower, kurna basin)", "", "not_started"),
         ("Finishes", "electrical", "Install light fixtures, switches, outlets", "", "not_started"),
         ("Finishes", "paint", "Paint all new walls/ceilings", "", "not_started"),
         ("Finishes", "trim", "Install trim, baseboards, doors", "", "not_started"),
 
         # Build-out / furnish
         ("Build-Out & Furnish", "built-ins", "Build built-in shelving (largest wall)", "", "not_started"),
+        ("Build-Out & Furnish", "built-ins", "Build custom under-stair cabinetry (built-in joinery)",
+         "Replaces the tacked-on shelving unit next to the stair landing — graduated paneled doors following the stair rake.", "not_started"),
         ("Build-Out & Furnish", "kids", "Set up kid play zone (corner)", "", "not_started"),
         ("Build-Out & Furnish", "living", "Set up family sofa + sleeper sofa area", "", "not_started"),
         ("Build-Out & Furnish", "studio", "Acoustic treatment + studio setup", "", "not_started"),

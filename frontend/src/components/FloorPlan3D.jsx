@@ -157,6 +157,7 @@ const FEATURE_COLORS = {
   projector: "#2b2b2b",
   stairs: "#8a6a4a",
   piano: "#1c110b",
+  understair_cabinetry: "#4a3222",
 };
 
 const PALETTE = [
@@ -178,6 +179,7 @@ const PALETTE = [
   { type: "appliance", label: "Washer/Dryer", w: 30, h: 20 },
   { type: "water_filtration", label: "Water Filtration", w: 20, h: 20 },
   { type: "shelving", label: "Storage Racking", w: 15, h: 60 },
+  { type: "understair_cabinetry", label: "Under-Stair Cabinetry", w: 16, h: 163 },
   { type: "electric_panel", label: "Electric Sub Panel", w: 15, h: 20 },
   { type: "acoustic_treatment", label: "Acoustic Panel", w: 40, h: 8 },
   { type: "boiler", label: "Boiler", w: 20, h: 20 },
@@ -222,6 +224,7 @@ const DEFAULT_ROOM_HINTS = {
   acoustic_treatment: ["studio"],
   stairs: ["stair landing", "hallway"],
   piano: ["living", "family"],
+  understair_cabinetry: ["living", "family"],
 };
 
 function pickDefaultRoom(rooms, type) {
@@ -464,10 +467,54 @@ function WalkControls({ active, wallBoxes, furnitureBoxes, startPos, onExit }) {
 // regardless of build status — it's a design preview, not a progress
 // report, so a not-yet-framed wall still shows what its room would look
 // like painted.
+// An open stair guard: a stained handrail + shoe rail on painted square
+// balusters, instead of a solid floor-to-ceiling wall — used where a wall's
+// wall_type is "railing" (e.g. the stair landing's open side) so you keep a
+// code-style safety barrier without blocking the sightline into the room.
+// Everything is modeled along local +x (the run), with the whole group
+// rotated 90deg for a vertical (north-south) wall so the two orientations
+// share one set of box geometry.
+const RailingSegment = memo(function RailingSegment({ cx, cz, len, horizontal, thickFt }) {
+  const railH = 3.0; // ft — standard stair guard height
+  const postSize = 0.12;
+  const newelSize = 0.28;
+  const spacing = 0.5; // ft between baluster centers
+  const count = Math.max(2, Math.round(len / spacing));
+  const railColor = "#6b4a2f", balusterColor = "#f2efe6";
+  return (
+    <group position={[cx, 0, cz]} rotation={[0, horizontal ? 0 : Math.PI / 2, 0]}>
+      <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
+        <boxGeometry args={[len, 0.15, thickFt * 0.6]} />
+        <Mat kind="wood" color={railColor} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, railH, 0]} castShadow>
+        <boxGeometry args={[len, 0.18, thickFt * 0.9]} />
+        <Mat kind="wood" color={railColor} roughness={0.35} />
+      </mesh>
+      {Array.from({ length: count + 1 }).map((_, i) => {
+        const t = i / count - 0.5;
+        return (
+          <mesh key={i} position={[t * len, railH / 2 + 0.1, 0]} castShadow>
+            <boxGeometry args={[postSize, railH - 0.1, postSize]} />
+            <meshStandardMaterial color={balusterColor} roughness={0.5} />
+          </mesh>
+        );
+      })}
+      {[-0.5, 0.5].map((t, i) => (
+        <mesh key={i} position={[t * len, railH / 2 + 0.05, 0]} castShadow>
+          <boxGeometry args={[newelSize, railH + 0.15, newelSize]} />
+          <Mat kind="wood" color={railColor} roughness={0.3} />
+        </mesh>
+      ))}
+    </group>
+  );
+});
+
 const Wall = memo(function Wall({ wall, rooms }) {
   const thick = wall.thickness_in || 4.5;
   const framed = wall.build_status === "framed" || wall.build_status === "complete";
   const structColor = framed ? "#c9a876" : wall.wall_type === "new" ? "#c98a7a" : "#d8d3c7";
+  const isRailing = wall.wall_type === "railing";
   return wallSegments(wall).map((seg, i) => {
     const horizontal = seg.y1 === seg.y2;
     const len = horizontal ? Math.abs(seg.x2 - seg.x1) : Math.abs(seg.y2 - seg.y1);
@@ -475,6 +522,10 @@ const Wall = memo(function Wall({ wall, rooms }) {
     const cx = IN((seg.x1 + seg.x2) / 2), cz = IN((seg.y1 + seg.y2) / 2);
     const w = horizontal ? IN(len) : IN(thick);
     const d = horizontal ? IN(thick) : IN(len);
+
+    if (isRailing) {
+      return <RailingSegment key={i} cx={cx} cz={cz} len={horizontal ? w : d} horizontal={horizontal} thickFt={IN(thick)} />;
+    }
 
     const off = thick / 2 + 8;
     let posColor, negColor;
@@ -1060,6 +1111,57 @@ function GrandPianoMesh({ w, h }) {
   );
 }
 
+// Custom built-in cabinetry for the triangular void under an ascending stair
+// run — a bank of graduated-height paneled cabinet doors whose tops follow
+// the stair's own rake (shortest at the foot of the stairs, tallest at the
+// high end), capped by a single continuous angled board the same way
+// StairsMesh caps its banister — rather than one uniform box, which would
+// either waste headroom at the tall end or clip through the stair stringer
+// at the short end.
+function UnderstairCabinetryMesh({ w, h }) {
+  const steps = 5;
+  const minH = 2.1, maxH = 6.6;
+  const stepLen = h / steps;
+  const doorColor = "#4a3222", panelColor = "#5c4128", trimColor = "#2b1d10";
+  const capRise = maxH - minH;
+  const capAngle = Math.atan2(capRise, h);
+  const capLen = Math.sqrt(h * h + capRise * capRise);
+  return (
+    <group>
+      {Array.from({ length: steps }).map((_, i) => {
+        const stepH = minH + (capRise * (i + 0.5)) / steps;
+        const z = -h / 2 + stepLen * (i + 0.5);
+        return (
+          <group key={i} position={[0, 0, z]}>
+            <mesh position={[0, stepH / 2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[w, stepH, stepLen * 0.94]} />
+              <Mat kind="wood" color={doorColor} roughness={0.4} />
+            </mesh>
+            <mesh position={[w / 2 - 0.02, stepH / 2, 0]} castShadow>
+              <boxGeometry args={[0.03, stepH * 0.8, stepLen * 0.82]} />
+              <Mat kind="wood" color={panelColor} roughness={0.32} />
+            </mesh>
+            <mesh position={[w / 2 + 0.03, stepH * 0.52, stepLen * 0.28]} rotation={[0, 0, Math.PI / 2]} castShadow>
+              <cylinderGeometry args={[0.035, 0.035, 0.45, 8]} />
+              <Mat kind="brass" />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* Continuous cap rail along the rake, flush with each step's top edge. */}
+      <mesh position={[0, (minH + maxH) / 2 + 0.08, 0]} rotation={[capAngle, 0, 0]} castShadow>
+        <boxGeometry args={[w * 1.03, 0.15, capLen]} />
+        <Mat kind="wood" color={trimColor} roughness={0.3} />
+      </mesh>
+      {/* Plinth / toe-kick base, full run length. */}
+      <mesh position={[0, 0.15, 0]} receiveShadow>
+        <boxGeometry args={[w, 0.3, h]} />
+        <Mat kind="wood" color={trimColor} roughness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
 // Low-poly, recognizable-silhouette furniture — not photoreal, just "a chair is a chair".
 function FurnitureMesh({ type, w, h, deployed }) {
   const color = FEATURE_COLORS[type] || "#888";
@@ -1149,6 +1251,8 @@ function FurnitureMesh({ type, w, h, deployed }) {
           <mesh position={[w / 2 - 0.06, 3.2, 0]} castShadow><boxGeometry args={[0.12, 6.4, h]} /><Mat kind="wood" color={color} /></mesh>
         </group>
       );
+    case "understair_cabinetry":
+      return <UnderstairCabinetryMesh w={w} h={h} />;
     case "kid_zone":
       return <SpaceshipLoft w={w} h={h} />;
     case "stairs":

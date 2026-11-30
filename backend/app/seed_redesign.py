@@ -15,13 +15,17 @@ Layout:
   separated by a Moorish arch + steam glass partition. East of that, the
   rest of the band (what used to be a walled-off storage nook under the
   stairs plus the garage-access platform) is now one open Hallway / Stair
-  Landing with no interior walls — it leads straight down into the
-  Living/Family Room and up the stairs to the main house.
+  Landing — it leads straight down into the Living/Family Room and up the
+  stairs to the main house. Its south side is an open stair guard (stained
+  handrail + shoe rail on painted balusters) rather than a solid wall, so
+  the sightline from the Living/Family Room up into the landing stays open.
 - BASEMENT (rear, 24'4.5" wide x 27'5" deep): Living / Family Room — built-in
-  shelving on the east wall (longest unbroken wall), kid play zone in the
-  back corner, family sofa + sleeper sofa, egress window on the west wall,
-  mini-split (18,000 BTU). Laundry has moved upstairs — no laundry room or
-  appliance feature in this stage anymore.
+  shelving on the east wall (longest unbroken wall), custom under-stair
+  cabinetry filling the triangular void below the stairs (graduated paneled
+  doors following the stair rake), kid play zone in the back corner, family
+  sofa + sleeper sofa, egress window on the west wall, mini-split (18,000
+  BTU). Laundry has moved upstairs — no laundry room or appliance feature in
+  this stage anymore.
 """
 
 from .database import Base, SessionLocal, engine
@@ -137,16 +141,20 @@ dry_wet_divider = wall(UTILITY_W, DRY_ZONE_Y, BATH_UTIL_W, DRY_ZONE_Y, "new",
                        "Zone and the Wet Hammam Zone.")
 
 band_north_wall = wall(0, BAND_Y, FULL_W, BAND_Y, "existing")
-# Encloses the stairwell along its south side, running parallel to the
-# stairs themselves (which run east-west, along the room's long dimension)
-# and to the existing band_north_wall on the other side — from the bathroom
-# block's own east edge to where the open Hallway begins. The landing is
-# open only on its east side, toward the Hallway — that's the entry point,
-# at the foot of the stairs. The Hallway (not this room) is what still leads
-# down to the Living/Family Room, same as before.
-stair_wall = wall(BATH_UTIL_W, BASEMENT_Y, STAIR_X, BASEMENT_Y, "new", build_status="framed",
-    notes="Framing for the stair landing — encloses the stairwell instead of leaving it "
-    "open to the rest of the hallway.")
+# Open guard rail (not a solid wall) along the stairwell's south side,
+# running parallel to the stairs themselves (which run east-west, along the
+# room's long dimension) and to the existing band_north_wall on the other
+# side — from the bathroom block's own east edge to where the open Hallway
+# begins. A solid wall here was tried and rejected in favor of an open look:
+# a stained handrail on painted balusters keeps the safety barrier at the
+# stair edge without blocking the sightline from the Living/Family Room up
+# into the landing. The landing is open only on its east side, toward the
+# Hallway — that's the entry point, at the foot of the stairs. The Hallway
+# (not this room) is what still leads down to the Living/Family Room, same
+# as before.
+stair_wall = wall(BATH_UTIL_W, BASEMENT_Y, STAIR_X, BASEMENT_Y, "railing",
+    notes="Open stair guard rail — stained handrail + shoe rail on painted square "
+    "balusters, replacing an earlier solid-wall version of this enclosure.")
 
 # Garage dividing wall — framed now (item 12): 6" stud wall on the pole/beam line.
 divider_wall = wall(DIVIDER_X, 0, DIVIDER_X, GARAGE_D, "new", build_status="framed",
@@ -227,6 +235,12 @@ feature("Dry Zone", "mirror", UTILITY_W + 74, DRY_ZONE_Y + 8, 16, 3,
 
 feature("Living / Family Room", "built_in_shelving", FULL_W - 14, BASEMENT_Y + 60, 12, 168,
         "Built-in shelving along the east wall (longest unbroken wall).")
+# Custom built-in cabinetry filling the triangular void under the ascending
+# stairs — tucked into the corner where the east wall meets the stair
+# landing's railing, replacing a plain shelving unit that had been tacked in
+# here. Graduated-height paneled doors follow the stair's own rake.
+feature("Living / Family Room", "understair_cabinetry", FULL_W - 16, BASEMENT_Y + 2, 16, 163,
+        "Custom under-stair cabinetry (built-in joinery) — graduated paneled doors following the stair rake")
 feature("Living / Family Room", "kid_zone", 15, BASEMENT_Y + BASEMENT_D - 95, 80, 80, "Kid play zone")
 feature("Living / Family Room", "mini_split", FULL_W - 30, BASEMENT_Y + 8, 16, 7, "Mini-split — 18,000 BTU")
 
